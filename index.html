@@ -3,150 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Green Lovers</title>
+    <title>Portal Parceiros</title>
     <style>
-        body { font-family: sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px; }
-        .container { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        /* (Mantenha o mesmo estilo CSS bonito da resposta anterior) */
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; text-align: center; padding: 20px; }
+        .container { max-width: 400px; margin: 40px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
         .hidden { display: none; }
-        input, select { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
-        button { width: 100%; padding: 10px; background-color: #333; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
-        button:hover { background-color: #555; }
-        h1, h2, h3 { color: #2e7d32; }
-        .metric-box { margin: 20px 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
-        .big-number { font-size: 28px; font-weight: bold; color: #1b5e20; }
-        
-        /* Estilo do Seletor de Mês */
-        .mes-selector { background-color: #e8f5e9; padding: 10px; border-radius: 5px; margin-bottom: 20px; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #2e7d32; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #1b5e20; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        .metric-box { margin: 20px 0; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .big-number { font-size: 32px; font-weight: 800; color: #333; }
     </style>
 </head>
 <body>
 
     <div class="container" id="login-screen">
-        <h2>Portal Green Lovers</h2>
-        <p>Acesso aos Resultados</p>
-        <input type="text" id="cupomInput" placeholder="Digite seu Cupom">
-        <input type="password" id="senhaInput" placeholder="Digite sua Senha">
-        <button onclick="fazerLogin()">ACESSAR</button>
-        <p id="error-msg" style="color:red; display:none; margin-top:10px;">Dados incorretos ou usuário não encontrado!</p>
+        <h2>Portal Parceiros</h2>
+        <input type="text" id="cupomInput" placeholder="Seu Cupom">
+        <input type="password" id="senhaInput" placeholder="Sua Senha">
+        <button id="btnEntrar" onclick="fazerLogin()">ACESSAR PORTAL</button>
+        <p id="msg-status" style="margin-top:10px; color:#666;"></p>
     </div>
 
     <div class="container hidden" id="dashboard-screen">
         <h3>Olá, <span id="userNome"></span>!</h3>
         
-        <div class="mes-selector">
+        <div style="background-color: #e8f5e9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
             <label>Selecione o Mês:</label>
-            <select id="selectMes" onchange="mudarMes()">
-                </select>
+            <select id="selectMes" onchange="atualizarTela()">
+                <option value="janeiro">Janeiro</option>
+                <option value="fevereiro">Fevereiro</option>
+                <option value="marco">Março</option>
+                <option value="abril">Abril</option>
+                <option value="maio">Maio</option>
+                <option value="junho">Junho</option>
+                <option value="julho">Julho</option>
+                <option value="agosto">Agosto</option>
+                <option value="setembro">Setembro</option>
+                <option value="outubro">Outubro</option>
+                <option value="novembro">Novembro</option>
+                <option value="dezembro">Dezembro</option>
+            </select>
         </div>
 
         <div class="metric-box">
-            <p>RANKING NO MÊS</p>
-            <div style="font-size: 30px;">🏆 <span id="userRanking">-</span>º</div>
+            <p>RANKING GERAL</p>
+            <div class="big-number">🏆 <span id="valRanking">-</span>º</div>
         </div>
 
         <div class="metric-box">
-            <p>Vendas Totais</p>
-            <div class="big-number">R$ <span id="userVendas">0,00</span></div>
+            <p>VENDAS NO MÊS</p>
+            <div class="big-number">R$ <span id="valVendas">0,00</span></div>
         </div>
 
         <div class="metric-box">
-            <p>Quantidade de Vendas</p>
-            <div class="big-number"><span id="userQtd">0</span></div>
+            <p style="color: #2e7d32;">SUA COMISSÃO (20%)</p>
+            <div class="big-number" style="color: #2e7d32;">R$ <span id="valComissao">0,00</span></div>
         </div>
 
-        <div class="metric-box">
-            <p style="color: #4caf50;">Sua Comissão</p>
-            <div class="big-number" style="color: #4caf50;">R$ <span id="userComissao">0,00</span></div>
-        </div>
-        
-        <button onclick="location.reload()" style="background-color:#ccc; color:black;">Sair</button>
+        <button onclick="location.reload()" style="background-color:#ccc; color:#333;">Sair</button>
     </div>
 
     <script>
-        // *** IMPORTANTE: COLE O LINK CSV DA SUA PLANILHA AQUI ***
-        const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTuyysBQ3VGbjSih6Y-PKO8KKby6qjER8yldP1N1HMMtQYhou17Pn8eg8FuENll4YZH8J-Ja5AiD7FS/pubhtml'; 
+        // *** COLE A URL DO SEU SCRIPT AQUI ***
+        const SCRIPT_URL = 'COLE_A_URL_DO_GOOGLE_APPS_SCRIPT_AQUI'; 
 
-        let todosDados = []; // Guarda a planilha inteira
-        let dadosUsuarioLogado = []; // Guarda todas as linhas SÓ do usuário logado (jan, fev, mar...)
-
-        async function carregarDados() {
-            try {
-                const response = await fetch(sheetUrl);
-                const data = await response.text();
-                
-                const rows = data.split('\n').slice(1); // Pula cabeçalho
-                
-                rows.forEach(row => {
-                    const cols = row.split(','); 
-                    // Ajuste conforme suas colunas: 
-                    // 0:Mês, 1:Cupom, 2:Senha, 3:Nome, 4:Vendas, 5:Qtd, 6:Comissao, 7:Ranking
-                    if(cols.length > 1) {
-                        todosDados.push({
-                            mes: cols[0].trim(),
-                            cupom: cols[1].trim(),
-                            senha: cols[2].trim(),
-                            nome: cols[3].trim(),
-                            vendas: cols[4].trim(),
-                            qtd: cols[5].trim(),
-                            comissao: cols[6].trim(),
-                            ranking: cols[7].trim()
-                        });
-                    }
-                });
-            } catch (error) {
-                console.error("Erro ao carregar CSV", error);
-            }
-        }
+        let dadosUsuario = null;
 
         function fazerLogin() {
             const cupom = document.getElementById('cupomInput').value;
             const senha = document.getElementById('senhaInput').value;
-            
-            // Filtra TODAS as linhas que pertencem a esse usuário e senha
-            dadosUsuarioLogado = todosDados.filter(u => u.cupom === cupom && u.senha === senha);
+            const btn = document.getElementById('btnEntrar');
+            const msg = document.getElementById('msg-status');
 
-            if (dadosUsuarioLogado.length > 0) {
-                // Preenche o nome (pega do primeiro registro encontrado)
-                document.getElementById('userNome').innerText = dadosUsuarioLogado[0].nome;
-                
-                // Preenche o Select de Meses
-                const select = document.getElementById('selectMes');
-                select.innerHTML = ""; // Limpa opções antigas
-                
-                dadosUsuarioLogado.forEach(registro => {
-                    let option = document.createElement("option");
-                    option.value = registro.mes;
-                    option.text = registro.mes;
-                    select.appendChild(option);
-                });
+            if(!cupom || !senha) return;
 
-                // Carrega os dados do primeiro mês disponível automaticamente
-                mudarMes();
+            // Efeito de carregamento
+            btn.disabled = true;
+            btn.innerText = "Verificando...";
+            msg.innerText = "";
+            msg.style.color = "#666";
 
-                // Troca a tela
-                document.getElementById('login-screen').classList.add('hidden');
-                document.getElementById('dashboard-screen').classList.remove('hidden');
-            } else {
-                document.getElementById('error-msg').style.display = 'block';
-            }
+            // Chama o Google Script
+            fetch(`${SCRIPT_URL}?cupom=${cupom}&senha=${senha}`)
+            .then(response => response.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerText = "ACESSAR PORTAL";
+
+                if (data.sucesso) {
+                    dadosUsuario = data; // Guarda os dados recebidos
+                    entrarNoDashboard();
+                } else {
+                    msg.innerText = "Cupom ou senha incorretos.";
+                    msg.style.color = "red";
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                btn.disabled = false;
+                btn.innerText = "ACESSAR PORTAL";
+                msg.innerText = "Erro ao conectar.";
+            });
         }
 
-        function mudarMes() {
-            // Descobre qual mês está selecionado no dropdown
-            const mesSelecionado = document.getElementById('selectMes').value;
+        function entrarNoDashboard() {
+            document.getElementById('userNome').innerText = dadosUsuario.nome;
+            document.getElementById('valRanking').innerText = dadosUsuario.ranking;
             
-            // Procura os dados daquele mês específico na lista do usuário
-            const dadosDoMes = dadosUsuarioLogado.find(d => d.mes === mesSelecionado);
-
-            if (dadosDoMes) {
-                document.getElementById('userRanking').innerText = dadosDoMes.ranking;
-                document.getElementById('userVendas').innerText = dadosDoMes.vendas;
-                document.getElementById('userQtd').innerText = dadosDoMes.qtd;
-                document.getElementById('userComissao').innerText = dadosDoMes.comissao;
-            }
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            
+            atualizarTela();
         }
 
-        carregarDados();
+        function atualizarTela() {
+            if(!dadosUsuario) return;
+            
+            const mes = document.getElementById('selectMes').value;
+            const vendas = dadosUsuario.vendas[mes] || 0;
+            const comissao = vendas * 0.20;
+
+            document.getElementById('valVendas').innerText = vendas.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            document.getElementById('valComissao').innerText = comissao.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        }
     </script>
 </body>
 </html>
