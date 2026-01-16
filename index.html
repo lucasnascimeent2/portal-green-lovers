@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Green Lovers</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px; }
+        .container { max-width: 400px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+        input, select { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        button { width: 100%; padding: 10px; background-color: #333; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #555; }
+        h1, h2, h3 { color: #2e7d32; }
+        .metric-box { margin: 20px 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .big-number { font-size: 28px; font-weight: bold; color: #1b5e20; }
+        
+        /* Estilo do Seletor de Mês */
+        .mes-selector { background-color: #e8f5e9; padding: 10px; border-radius: 5px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="login-screen">
+        <h2>Portal Green Lovers</h2>
+        <p>Acesso aos Resultados</p>
+        <input type="text" id="cupomInput" placeholder="Digite seu Cupom">
+        <input type="password" id="senhaInput" placeholder="Digite sua Senha">
+        <button onclick="fazerLogin()">ACESSAR</button>
+        <p id="error-msg" style="color:red; display:none; margin-top:10px;">Dados incorretos ou usuário não encontrado!</p>
+    </div>
+
+    <div class="container hidden" id="dashboard-screen">
+        <h3>Olá, <span id="userNome"></span>!</h3>
+        
+        <div class="mes-selector">
+            <label>Selecione o Mês:</label>
+            <select id="selectMes" onchange="mudarMes()">
+                </select>
+        </div>
+
+        <div class="metric-box">
+            <p>RANKING NO MÊS</p>
+            <div style="font-size: 30px;">🏆 <span id="userRanking">-</span>º</div>
+        </div>
+
+        <div class="metric-box">
+            <p>Vendas Totais</p>
+            <div class="big-number">R$ <span id="userVendas">0,00</span></div>
+        </div>
+
+        <div class="metric-box">
+            <p>Quantidade de Vendas</p>
+            <div class="big-number"><span id="userQtd">0</span></div>
+        </div>
+
+        <div class="metric-box">
+            <p style="color: #4caf50;">Sua Comissão</p>
+            <div class="big-number" style="color: #4caf50;">R$ <span id="userComissao">0,00</span></div>
+        </div>
+        
+        <button onclick="location.reload()" style="background-color:#ccc; color:black;">Sair</button>
+    </div>
+
+    <script>
+        // *** IMPORTANTE: COLE O LINK CSV DA SUA PLANILHA AQUI ***
+        const sheetUrl = 'SEU_LINK_DO_GOOGLE_SHEETS_CSV_AQUI'; 
+
+        let todosDados = []; // Guarda a planilha inteira
+        let dadosUsuarioLogado = []; // Guarda todas as linhas SÓ do usuário logado (jan, fev, mar...)
+
+        async function carregarDados() {
+            try {
+                const response = await fetch(sheetUrl);
+                const data = await response.text();
+                
+                const rows = data.split('\n').slice(1); // Pula cabeçalho
+                
+                rows.forEach(row => {
+                    const cols = row.split(','); 
+                    // Ajuste conforme suas colunas: 
+                    // 0:Mês, 1:Cupom, 2:Senha, 3:Nome, 4:Vendas, 5:Qtd, 6:Comissao, 7:Ranking
+                    if(cols.length > 1) {
+                        todosDados.push({
+                            mes: cols[0].trim(),
+                            cupom: cols[1].trim(),
+                            senha: cols[2].trim(),
+                            nome: cols[3].trim(),
+                            vendas: cols[4].trim(),
+                            qtd: cols[5].trim(),
+                            comissao: cols[6].trim(),
+                            ranking: cols[7].trim()
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error("Erro ao carregar CSV", error);
+            }
+        }
+
+        function fazerLogin() {
+            const cupom = document.getElementById('cupomInput').value;
+            const senha = document.getElementById('senhaInput').value;
+            
+            // Filtra TODAS as linhas que pertencem a esse usuário e senha
+            dadosUsuarioLogado = todosDados.filter(u => u.cupom === cupom && u.senha === senha);
+
+            if (dadosUsuarioLogado.length > 0) {
+                // Preenche o nome (pega do primeiro registro encontrado)
+                document.getElementById('userNome').innerText = dadosUsuarioLogado[0].nome;
+                
+                // Preenche o Select de Meses
+                const select = document.getElementById('selectMes');
+                select.innerHTML = ""; // Limpa opções antigas
+                
+                dadosUsuarioLogado.forEach(registro => {
+                    let option = document.createElement("option");
+                    option.value = registro.mes;
+                    option.text = registro.mes;
+                    select.appendChild(option);
+                });
+
+                // Carrega os dados do primeiro mês disponível automaticamente
+                mudarMes();
+
+                // Troca a tela
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('dashboard-screen').classList.remove('hidden');
+            } else {
+                document.getElementById('error-msg').style.display = 'block';
+            }
+        }
+
+        function mudarMes() {
+            // Descobre qual mês está selecionado no dropdown
+            const mesSelecionado = document.getElementById('selectMes').value;
+            
+            // Procura os dados daquele mês específico na lista do usuário
+            const dadosDoMes = dadosUsuarioLogado.find(d => d.mes === mesSelecionado);
+
+            if (dadosDoMes) {
+                document.getElementById('userRanking').innerText = dadosDoMes.ranking;
+                document.getElementById('userVendas').innerText = dadosDoMes.vendas;
+                document.getElementById('userQtd').innerText = dadosDoMes.qtd;
+                document.getElementById('userComissao').innerText = dadosDoMes.comissao;
+            }
+        }
+
+        carregarDados();
+    </script>
+</body>
+</html>
